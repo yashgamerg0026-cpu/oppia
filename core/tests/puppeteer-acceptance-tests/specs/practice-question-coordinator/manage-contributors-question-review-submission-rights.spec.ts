@@ -108,10 +108,43 @@ describe('Practice Question Coordinator', function () {
   });
 
   it('should be able to add question submitter rights for a user', async function () {
+    // eslint-disable-next-line no-console
+    console.log(
+      '[28002] add question submitter rights for a user: scrollY before modal =',
+      await questionCoordinator.page.evaluate(() => window.scrollY)
+    );
     // Add question submitter rights.
     await questionCoordinator.clickOnAddReviewerOrSubmitterButton();
     await questionCoordinator.addUsernameInUsernameInputModal(
       questionSubmitter.username ?? ''
+    );
+    // eslint-disable-next-line no-console
+    console.log(
+      '[28002] at screenshot: scrollY =',
+      await questionCoordinator.page.evaluate(() => window.scrollY)
+    );
+    // eslint-disable-next-line no-console
+    console.log(
+      '[28002] layout',
+      await questionCoordinator.page.evaluate(() => {
+        const box = (selector: string): string => {
+          const element = document.querySelector(selector);
+          if (!element) {
+            return 'missing';
+          }
+          const rect = element.getBoundingClientRect();
+          return `top=${Math.round(rect.top)} h=${Math.round(rect.height)}`;
+        };
+        return JSON.stringify({
+          scrollY: window.scrollY,
+          banner: box('.oppia-background-image'),
+          title: box('.oppia-dashboard-title'),
+          tabDropdown: box('.e2e-test-tab-selection-dropdown'),
+          addButton: box('.e2e-test-add-contributor-button'),
+          statsRows: document.querySelectorAll('.e2e-test-stats-list-item')
+            .length,
+        });
+      })
     );
     await questionCoordinator.expectScreenshotToMatch(
       'addQuestionRightsModal',
@@ -151,9 +184,42 @@ describe('Practice Question Coordinator', function () {
   });
 
   it('should be able to remove question submitter rights for a user', async function () {
+    // eslint-disable-next-line no-console
+    console.log(
+      '[28002] remove question submitter rights for a user: scrollY before modal =',
+      await questionCoordinator.page.evaluate(() => window.scrollY)
+    );
     await questionCoordinator.clickOnAddReviewerOrSubmitterButton();
     await questionCoordinator.addUsernameInUsernameInputModal(
       questionSubmitter.username ?? ''
+    );
+    // eslint-disable-next-line no-console
+    console.log(
+      '[28002] at screenshot: scrollY =',
+      await questionCoordinator.page.evaluate(() => window.scrollY)
+    );
+    // eslint-disable-next-line no-console
+    console.log(
+      '[28002] layout',
+      await questionCoordinator.page.evaluate(() => {
+        const box = (selector: string): string => {
+          const element = document.querySelector(selector);
+          if (!element) {
+            return 'missing';
+          }
+          const rect = element.getBoundingClientRect();
+          return `top=${Math.round(rect.top)} h=${Math.round(rect.height)}`;
+        };
+        return JSON.stringify({
+          scrollY: window.scrollY,
+          banner: box('.oppia-background-image'),
+          title: box('.oppia-dashboard-title'),
+          tabDropdown: box('.e2e-test-tab-selection-dropdown'),
+          addButton: box('.e2e-test-add-contributor-button'),
+          statsRows: document.querySelectorAll('.e2e-test-stats-list-item')
+            .length,
+        });
+      })
     );
     await questionCoordinator.expectScreenshotToMatch(
       'editQuestionRightsModalWithSubmitterChecked',
@@ -168,9 +234,42 @@ describe('Practice Question Coordinator', function () {
   });
 
   it('should be able to remove question review rights for a user', async function () {
+    // eslint-disable-next-line no-console
+    console.log(
+      '[28002] remove question review rights for a user: scrollY before modal =',
+      await questionCoordinator.page.evaluate(() => window.scrollY)
+    );
     await questionCoordinator.clickOnAddReviewerOrSubmitterButton();
     await questionCoordinator.addUsernameInUsernameInputModal(
       questionReviewer.username ?? ''
+    );
+    // eslint-disable-next-line no-console
+    console.log(
+      '[28002] at screenshot: scrollY =',
+      await questionCoordinator.page.evaluate(() => window.scrollY)
+    );
+    // eslint-disable-next-line no-console
+    console.log(
+      '[28002] layout',
+      await questionCoordinator.page.evaluate(() => {
+        const box = (selector: string): string => {
+          const element = document.querySelector(selector);
+          if (!element) {
+            return 'missing';
+          }
+          const rect = element.getBoundingClientRect();
+          return `top=${Math.round(rect.top)} h=${Math.round(rect.height)}`;
+        };
+        return JSON.stringify({
+          scrollY: window.scrollY,
+          banner: box('.oppia-background-image'),
+          title: box('.oppia-dashboard-title'),
+          tabDropdown: box('.e2e-test-tab-selection-dropdown'),
+          addButton: box('.e2e-test-add-contributor-button'),
+          statsRows: document.querySelectorAll('.e2e-test-stats-list-item')
+            .length,
+        });
+      })
     );
     await questionCoordinator.expectScreenshotToMatch(
       'editQuestionRightsModalWithReviewerChecked',
