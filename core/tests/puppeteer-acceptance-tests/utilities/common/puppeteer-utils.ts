@@ -1329,6 +1329,20 @@ export class BaseUser {
             container: box('.oppia-dashboard-container'),
             tabDropdown: box('.e2e-test-tab-selection-dropdown'),
             modal: box('ngb-modal-window .modal-content'),
+            vvOffsetTop: window.visualViewport?.offsetTop ?? -1,
+            vvPageTop: window.visualViewport?.pageTop ?? -1,
+            vvScale: window.visualViewport?.scale ?? -1,
+            vvHeight: window.visualViewport?.height ?? -1,
+            innerHeight: window.innerHeight,
+            docHeight: document.documentElement.scrollHeight,
+            modals: document.querySelectorAll('ngb-modal-window').length,
+            focus: document.activeElement
+              ? (
+                  document.activeElement.tagName +
+                  '.' +
+                  (document.activeElement.getAttribute('class') || '')
+                ).slice(0, 60)
+              : 'none',
           });
         })
       );
