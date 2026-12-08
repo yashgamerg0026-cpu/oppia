@@ -1343,6 +1343,29 @@ export class BaseUser {
                   (document.activeElement.getAttribute('class') || '')
                 ).slice(0, 60)
               : 'none',
+            innerWidth: window.innerWidth,
+            vvWidth: window.visualViewport?.width ?? -1,
+            scrollWidth: document.documentElement.scrollWidth,
+            tooWide: Array.from(document.querySelectorAll('body *'))
+              .map(element => ({
+                element,
+                right: Math.round(element.getBoundingClientRect().right),
+              }))
+              .filter(item => item.right > 376)
+              .filter(
+                item =>
+                  !item.element.parentElement ||
+                  Math.round(
+                    item.element.parentElement.getBoundingClientRect().right
+                  ) <= 376
+              )
+              .slice(0, 5)
+              .map(
+                item =>
+                  `${item.element.tagName}.${(
+                    item.element.getAttribute('class') || ''
+                  ).slice(0, 50)} right=${item.right}`
+              ),
           });
         })
       );
