@@ -1306,7 +1306,37 @@ export class BaseUser {
     const currentPage = typeof newPage !== 'undefined' ? newPage : this.page;
     await currentPage.mouse.move(0, 0);
     // To wait for all images to load and the page to be stable.
-    await currentPage.waitForTimeout(5000);
+    const debugLayout28002 = async (label: string): Promise<void> => {
+      if (!imageName.includes('QuestionRights')) {
+        return;
+      }
+      // eslint-disable-next-line no-console
+      console.log(
+        `[28002] ${label} ${imageName}`,
+        await currentPage.evaluate(() => {
+          const box = (selector: string): string => {
+            const element = document.querySelector(selector);
+            if (!element) {
+              return 'missing';
+            }
+            const rect = element.getBoundingClientRect();
+            return `top=${Math.round(rect.top)} h=${Math.round(rect.height)}`;
+          };
+          return JSON.stringify({
+            scrollY: window.scrollY,
+            title: box('.oppia-dashboard-title'),
+            statsCard: box('.oppia-dashboard-aggregated-stats'),
+            container: box('.oppia-dashboard-container'),
+            tabDropdown: box('.e2e-test-tab-selection-dropdown'),
+            modal: box('ngb-modal-window .modal-content'),
+          });
+        })
+      );
+    };
+    for (let second = 1; second <= 5; second++) {
+      await currentPage.waitForTimeout(1000);
+      await debugLayout28002(`t+${second}s`);
+    }
 
     // Disable all CSS transitions and animations before taking the
     // screenshot to prevent snapshot mismatches caused by transitions
@@ -1356,6 +1386,7 @@ export class BaseUser {
     const runningInCI = __dirname.startsWith('/home/runner');
 
     try {
+      await debugLayout28002('before-screenshot');
       const screenshot = await currentPage.screenshot(screenshotOptions);
       expect(screenshot).toMatchImageSnapshot({
         failureThreshold: failureTrigger,
