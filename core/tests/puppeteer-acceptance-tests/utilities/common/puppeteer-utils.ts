@@ -1353,6 +1353,10 @@ export class BaseUser {
       }
     }
 
+    // DEBUG28002: save a new image for every mobile screenshot.
+    if (this.isViewportAtMobileWidth()) {
+      failureTrigger = 0;
+    }
     const runningInCI = __dirname.startsWith('/home/runner');
 
     try {
@@ -1399,7 +1403,10 @@ export class BaseUser {
         'replace the old one(s).\r\nTo download the folder, go to "Summary" of the CI Job of the PR and find the "Artifacts" section. The artifact' +
         ' folder name should be something like new-snapshots_(suite-name)_desktop_original.' +
         ' The new screenshot(s) should end with "-received". When replacing the screenshot(s), make sure to change the postfix "-received" to "-snap".';
-      throw new Error(errorMessage);
+      // DEBUG28002: keep going so that every screenshot is saved.
+      screenshotDifferences28002.push(`${imageName}: ${errorMessage}`);
+      // eslint-disable-next-line no-console
+      console.log(`DEBUG28002 ${imageName} differed`);
     } finally {
       // Remove the injected style tag so it doesn't affect subsequent actions.
       await currentPage.evaluate(el => el.remove(), styleHandle);
@@ -2722,3 +2729,13 @@ export class BaseUser {
 }
 
 export const BaseUserFactory = (): BaseUser => new BaseUser();
+
+// DEBUG28002: fail at the end, so that CI uploads new-snapshots.
+const screenshotDifferences28002: string[] = [];
+afterAll(() => {
+  if (screenshotDifferences28002.length > 0) {
+    throw new Error(
+      `DEBUG28002: ${screenshotDifferences28002.length} screenshot(s) differed.`
+    );
+  }
+});
