@@ -304,6 +304,49 @@ const creatorDashboardContainerSelector =
 
 export class ExplorationEditor extends BaseUser {
   /**
+   * Creates and publishes an exploration whose first card uses the Set Input
+   * interaction, which is not supported on mobile. Starts from an empty
+   * exploration that is open in the exploration editor.
+   * @returns {Promise<string>} The ID of the published exploration.
+   */
+  async createSimpleUnsupportedExploration(): Promise<string> {
+    await this.expectElementToBeVisible(stateEditSelector);
+    await this.createMinimalExploration(
+      'This is a test Math Exploration',
+      INTERACTION_TYPES.SET_INPUT
+    );
+
+    const lastCard = 'Last Card';
+    await this.waitForElementToBeClickable(destinationCardSelector);
+    await this.select(destinationCardSelector, '/');
+    await this.expectElementToBeVisible(addStateInput);
+    await this.typeInInputField(addStateInput, lastCard);
+    await this.clickOnElementWithSelector(addNewResponseButton);
+    await this.expectElementToBeVisible(correctAnswerInTheGroupSelector);
+    await this.clickOnElementWithSelector(correctAnswerInTheGroupSelector);
+
+    await this.editDefaultResponseFeedbackInExplorationEditorPage(
+      'Wrong Answer. Please try again'
+    );
+    await this.navigateToCard(lastCard);
+    await this.createMinimalExploration(
+      'This is last card',
+      INTERACTION_TYPES.END_EXPLORATION
+    );
+
+    await this.saveExplorationDraft();
+    const explorationId = await this.publishExplorationWithMetadata(
+      'Simple Math Exploration',
+      'This is goal here',
+      'Mathematics'
+    );
+
+    // Everything is published, so there should be nothing left to save.
+    await expect(this.page.locator(saveChangesButton)).toBeDisabled();
+    return explorationId;
+  }
+
+  /**
    * Navigate to creator dashboard page.
    */
   async navigateToCreatorDashboardPage(): Promise<void> {
