@@ -66,16 +66,35 @@ export class BaseUser {
    * @param {string} selector - The selector of the editable element.
    */
   async copyAllTextFrom(selector: string): Promise<void> {
-    // The copy and paste keyboard shortcuts only work in the page that has
-    // the focus, and specs can have several users open at once.
-    await this.page.bringToFront();
+    // Allow the page to check what the clipboard contains.
+    await this.page
+      .context()
+      .grantPermissions(['clipboard-read', 'clipboard-write']);
     const element = this.page.locator(selector).first();
     await expect(element).toBeVisible();
-    // Focus the element instead of clicking it, since clicking on a rich text
-    // component (like a worked example) would select or open it.
-    await element.focus();
-    await this.page.keyboard.press('ControlOrMeta+a');
-    await this.page.keyboard.press('ControlOrMeta+c');
+    const placeholder = 'oppia-acceptance-test-clipboard-placeholder';
+
+    // The copy shortcut is sometimes lost, for example right after the page
+    // was brought to the front, so check that the clipboard changed and copy
+    // again if it did not.
+    await expect(async () => {
+      // The copy and paste keyboard shortcuts only work in the page that has
+      // the focus, and specs can have several users open at once.
+      await this.page.bringToFront();
+      await this.page.evaluate(
+        text => navigator.clipboard.writeText(text),
+        placeholder
+      );
+      // Focus the element instead of clicking it, since clicking on a rich
+      // text component (like a worked example) would select or open it.
+      await element.focus();
+      await this.page.keyboard.press('ControlOrMeta+a');
+      await this.page.keyboard.press('ControlOrMeta+c');
+      const clipboardText = await this.page.evaluate(() =>
+        navigator.clipboard.readText()
+      );
+      expect(clipboardText).not.toBe(placeholder);
+    }).toPass({timeout: 30000});
   }
 
   /**
