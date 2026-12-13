@@ -61,6 +61,24 @@ export class BaseUser {
   }
 
   /**
+   * Selects all the content of an editable element and copies it to the
+   * clipboard.
+   * @param {string} selector - The selector of the editable element.
+   */
+  async copyAllTextFrom(selector: string): Promise<void> {
+    // The copy and paste keyboard shortcuts only work in the page that has
+    // the focus, and specs can have several users open at once.
+    await this.page.bringToFront();
+    const element = this.page.locator(selector).first();
+    await expect(element).toBeVisible();
+    // Focus the element instead of clicking it, since clicking on a rich text
+    // component (like a worked example) would select or open it.
+    await element.focus();
+    await this.page.keyboard.press('ControlOrMeta+a');
+    await this.page.keyboard.press('ControlOrMeta+c');
+  }
+
+  /**
    * This function navigates to the given URL.
    * @param {string} url - The URL to navigate to.
    * @param {boolean} verifyURL - Whether to verify that the final URL includes the given URL after navigation. Defaults to true.
@@ -114,6 +132,20 @@ export class BaseUser {
         throw new Error(`Unexpected alert: ${alertText}`);
       }
     });
+  }
+
+  /**
+   * Pastes the content of the clipboard into an editable element.
+   * @param {string} selector - The selector of the editable element.
+   */
+  async pasteTextTo(selector: string): Promise<void> {
+    // The copy and paste keyboard shortcuts only work in the page that has
+    // the focus, and specs can have several users open at once.
+    await this.page.bringToFront();
+    const element = this.page.locator(selector).first();
+    await expect(element).toBeVisible();
+    await element.focus();
+    await this.page.keyboard.press('ControlOrMeta+v');
   }
 
   /**

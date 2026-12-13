@@ -70,7 +70,69 @@ const mobileSaveOrPublishSkillSelector = '.e2e-test-mobile-save-skill-changes';
 const mobileSkillNavToggle =
   'div.e2e-test-mobile-toggle-skill-nav-dropdown-icon';
 
+const createNewSkillButton = '.e2e-test-create-skill-button';
+const editConceptCardButton = '.e2e-test-edit-concept-card';
+const insertWorkedExampleRteButton = '.cke_button__oppiaworkedexample';
+const workedExampleQuestionRte = '.e2e-test-arg-editor-inner-0 .e2e-test-rte';
+const workedExampleAnswerRte = '.e2e-test-arg-editor-inner-1 .e2e-test-rte';
+const closeRteComponentEditorButton =
+  '.e2e-test-close-rich-text-component-editor';
+
 export class CurriculumAdmin extends TopicManager {
+  /**
+   * Adds a worked example to the rich text editor that is open.
+   * @param {string} question - The question of the worked example.
+   * @param {string} answer - The answer of the worked example.
+   */
+  async addWorkedExampleRteComponent(
+    question: string,
+    answer: string
+  ): Promise<void> {
+    await this.expectElementToBeVisible(insertWorkedExampleRteButton);
+    await this.clickOnElementWithSelector(insertWorkedExampleRteButton);
+    await this.expectElementToBeVisible(workedExampleQuestionRte);
+    await this.clearAllTextFrom(workedExampleQuestionRte);
+    await this.typeInInputField(workedExampleQuestionRte, question);
+    await this.expectElementToBeVisible(workedExampleAnswerRte);
+    await this.clearAllTextFrom(workedExampleAnswerRte);
+    await this.waitForElementToStabilize(workedExampleAnswerRte);
+    await this.typeInInputField(workedExampleAnswerRte, answer);
+    await this.clickOnElementWithSelector(closeRteComponentEditorButton);
+    await this.expectElementToBeVisible(workedExampleAnswerRte, false);
+  }
+
+  /**
+   * Clears the content of the rich text editor that is open.
+   */
+  async clearRte(): Promise<void> {
+    await this.expectElementToBeVisible(rteSelector);
+    await this.clearAllTextFrom(rteSelector);
+  }
+
+  /**
+   * Opens the editor of the skill's review material (concept card).
+   */
+  async clickOnReviewMaterialEditButton(): Promise<void> {
+    await this.expectElementToBeVisible(editConceptCardButton);
+    await this.clickOnElementWithSelector(editConceptCardButton);
+    await this.expectElementToBeVisible(rteSelector);
+  }
+
+  /**
+   * Copies all the content of the review material rich text editor.
+   */
+  async copyContentFromReviewMaterialRte(): Promise<void> {
+    await this.copyAllTextFrom(rteSelector);
+  }
+
+  /**
+   * Copies the worked example in the review material rich text editor. The
+   * editor only contains the worked example at this point.
+   */
+  async copyWorkedExampleFromReviewMaterialRte(): Promise<void> {
+    await this.copyAllTextFrom(rteSelector);
+  }
+
   /**
    * Creates, updates, and publishes a new classroom with a topic.
    * @param {string} classroomName - The name of the classroom.
@@ -195,6 +257,22 @@ export class CurriculumAdmin extends TopicManager {
   }
 
   /**
+   * Creates a skill with a worked example from the topics and skills
+   * dashboard, and opens it in the skill editor.
+   * @param {string} description - The description of the skill.
+   * @param {string} reviewMaterial - The review material of the skill.
+   */
+  async createSkillFromTopicsAndSkillsDashboard(
+    description: string,
+    reviewMaterial: string
+  ): Promise<void> {
+    await this.expectElementToBeVisible(createNewSkillButton);
+    await this.clickOnElementWithSelector(createNewSkillButton);
+    await this.fillSkillInfoAndSubmit(description, reviewMaterial, true);
+    await this.openSkillEditor(description);
+  }
+
+  /**
    * Function to create a topic with a linked skill.
    * @param {string} topicName - The name of the topic.
    * @param {string} skillName - The name of the skill.
@@ -250,6 +328,16 @@ export class CurriculumAdmin extends TopicManager {
     await this.expectElementToBeVisible(saveClassroomButton, false);
 
     showMessage(`Published ${classroomName} classroom.`);
+  }
+
+  /**
+   * Types text in the review material rich text editor.
+   * @param {string} text - The text to type.
+   */
+  async typeTextInReviewMaterialEditor(text: string): Promise<void> {
+    await this.expectElementToBeVisible(rteSelector);
+    await this.clickOnElementWithSelector(rteSelector);
+    await this.typeInInputField(rteSelector, text);
   }
 
   /**
