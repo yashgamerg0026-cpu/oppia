@@ -16,7 +16,7 @@
  * @fileoverview Curriculum Admin users utility file.
  */
 
-import {Page} from '@playwright/test';
+import {expect, Page} from '@playwright/test';
 import testConstants from '../common/test-constants';
 import {showMessage} from '../common/show-message';
 import {TopicManager} from './topic-manager';
@@ -75,6 +75,8 @@ const editConceptCardButton = '.e2e-test-edit-concept-card';
 const insertWorkedExampleRteButton = '.cke_button__oppiaworkedexample';
 const workedExampleQuestionRte = '.e2e-test-arg-editor-inner-0 .e2e-test-rte';
 const workedExampleAnswerRte = '.e2e-test-arg-editor-inner-1 .e2e-test-rte';
+// The wrapper that CKEditor puts around each rich text component.
+const rteComponentWidgetSelector = '.cke_widget_wrapper';
 const closeRteComponentEditorButton =
   '.e2e-test-close-rich-text-component-editor';
 
@@ -131,7 +133,34 @@ export class CurriculumAdmin extends TopicManager {
    * editor only contains the worked example at this point.
    */
   async copyWorkedExampleFromReviewMaterialRte(): Promise<void> {
-    await this.copyAllTextFrom(rteSelector);
+    // Allow the page to check what the clipboard contains.
+    await this.page
+      .context()
+      .grantPermissions(['clipboard-read', 'clipboard-write']);
+    const workedExample = this.page
+      .locator(`${rteSelector} ${rteComponentWidgetSelector}`)
+      .first();
+    await expect(workedExample).toBeVisible();
+    const placeholder = 'oppia-acceptance-test-clipboard-placeholder';
+
+    // Select only the worked example, so that the copy has no valid content
+    // (like an empty paragraph) next to it. Check that the clipboard changed,
+    // and copy again if it did not. The retries are a second apart, so that
+    // two clicks are not taken as a double click, which opens the editor of
+    // the worked example.
+    await expect(async () => {
+      await this.page.bringToFront();
+      await this.page.evaluate(
+        text => navigator.clipboard.writeText(text),
+        placeholder
+      );
+      await workedExample.click();
+      await this.page.keyboard.press('ControlOrMeta+c');
+      const clipboardText = await this.page.evaluate(() =>
+        navigator.clipboard.readText()
+      );
+      expect(clipboardText).not.toBe(placeholder);
+    }).toPass({intervals: [1000], timeout: 30000});
   }
 
   /**
