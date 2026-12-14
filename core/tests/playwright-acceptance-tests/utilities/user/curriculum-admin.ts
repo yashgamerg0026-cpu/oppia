@@ -120,9 +120,10 @@ export class CurriculumAdmin extends TopicManager {
 
   /**
    * Copies all the content of the review material rich text editor.
+   * @param {string} expectedText - Text that the copied content should contain.
    */
-  async copyContentFromReviewMaterialRte(): Promise<void> {
-    await this.copyAllTextFrom(rteSelector);
+  async copyContentFromReviewMaterialRte(expectedText: string): Promise<void> {
+    await this.copyAllTextFrom(rteSelector, expectedText);
   }
 
   /**

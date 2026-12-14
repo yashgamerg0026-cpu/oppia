@@ -64,8 +64,13 @@ export class BaseUser {
    * Selects all the content of an editable element and copies it to the
    * clipboard.
    * @param {string} selector - The selector of the editable element.
+   * @param {string} expectedText - Text that the copied content should
+   *     contain. If not given, it is only checked that something was copied.
    */
-  async copyAllTextFrom(selector: string): Promise<void> {
+  async copyAllTextFrom(
+    selector: string,
+    expectedText?: string
+  ): Promise<void> {
     // Allow the page to check what the clipboard contains.
     await this.page
       .context()
@@ -88,12 +93,22 @@ export class BaseUser {
       // Focus the element instead of clicking it, since clicking on a rich
       // text component (like a worked example) would select or open it.
       await element.focus();
+      if (expectedText) {
+        // Move the caret to the start, so that select all covers the whole
+        // editor even if a rich text component (like a newly added worked
+        // example) is selected. Without expected text, the current selection
+        // is kept, so that copying a selected component copies only it.
+        await this.page.keyboard.press('ControlOrMeta+Home');
+      }
       await this.page.keyboard.press('ControlOrMeta+a');
       await this.page.keyboard.press('ControlOrMeta+c');
       const clipboardText = await this.page.evaluate(() =>
         navigator.clipboard.readText()
       );
       expect(clipboardText).not.toBe(placeholder);
+      if (expectedText) {
+        expect(clipboardText).toContain(expectedText);
+      }
     }).toPass({timeout: 30000});
   }
 
