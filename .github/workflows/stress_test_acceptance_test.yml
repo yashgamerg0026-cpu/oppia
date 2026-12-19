@@ -109,5 +109,6 @@ jobs:
         with:
           test-suite: ${{ inputs.test_suite }}
           viewport-type: ${{ matrix.viewport-type }}
+          prod-env: 'false'
           enable-screen-recording: true
           modified-suite-name-for-uploads: ${{ steps.generate_suite_name_for_artifacts.outputs.MODIFIED_SUITE_NAME }}
