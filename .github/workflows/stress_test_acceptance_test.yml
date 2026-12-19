@@ -69,6 +69,8 @@ jobs:
           merge_sha: ${{ needs.setup_merge_sha.outputs.develop_sha }}
       - name: Generate build files
         uses: ./.github/actions/generate-build-files
+        with:
+          prod-env: false
 
   run_acceptance_test:
     needs: [build, generate-matrix, setup_merge_sha]
@@ -98,6 +100,8 @@ jobs:
           merge_sha: ${{ needs.setup_merge_sha.outputs.develop_sha }}
       - name: Generate build files
         uses: ./.github/actions/generate-build-files
+        with:
+          prod-env: false
       - name: Generate modified suite name for artifacts
         id: generate_suite_name_for_artifacts
         # Replace slashes in the filename with underscores.
