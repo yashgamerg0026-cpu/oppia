@@ -16,8 +16,6 @@
  * @fileoverview Unit tests for the subject interests component.
  */
 
-// @ts-nocheck
-
 import {ElementRef} from '@angular/core';
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import {
@@ -54,6 +52,32 @@ describe('Subject interests form field Component', () => {
 
   it('should be defined', () => {
     expect(componentInstance).toBeDefined();
+  });
+
+  it('should keep chip list accessibility attributes valid', () => {
+    componentInstance.subjectInterests = [];
+    fixture.detectChanges();
+    const chipList = fixture.nativeElement.querySelector(
+      'mat-chip-list'
+    ) as HTMLElement;
+
+    expect(chipList.getAttribute('role')).toBe('group');
+    expect(chipList.hasAttribute('aria-multiselectable')).toBeFalse();
+    expect(chipList.hasAttribute('aria-orientation')).toBeFalse();
+    expect(chipList.querySelector('input')).toBeNull();
+
+    componentInstance.add({value: 'math'});
+    fixture.detectChanges();
+
+    expect(chipList.getAttribute('role')).toBe('listbox');
+    expect(chipList.hasAttribute('aria-multiselectable')).toBeTrue();
+    expect(chipList.hasAttribute('aria-orientation')).toBeTrue();
+
+    componentInstance.remove('math');
+    fixture.detectChanges();
+
+    expect(chipList.getAttribute('role')).toBe('group');
+    expect(chipList.hasAttribute('aria-multiselectable')).toBeFalse();
   });
 
   it('should initialize', () => {
