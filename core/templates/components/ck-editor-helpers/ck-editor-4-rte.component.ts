@@ -594,10 +594,21 @@ export class CkEditor4RteComponent
     this.elementRef.nativeElement.setAttribute('style', 'display: None');
     // Show the loading text.
     const loadingDiv = document.createElement('div');
-    loadingDiv.innerText = 'Loading...';
     // This div is placed as a child of `schema-based-editor`.
     this.elementRef.nativeElement.parentElement.appendChild(loadingDiv);
 
+    this.loadCkEditor(loadingDiv);
+  }
+
+  /**
+   * Loads CKEditor and sets up the editor once it is loaded. While loading,
+   * the given element shows "Loading...". If loading fails, the editor
+   * stays hidden and the element shows an error that retries when clicked.
+   * @param loadingDiv The element that shows the loading state.
+   */
+  private loadCkEditor(loadingDiv: HTMLElement): void {
+    loadingDiv.innerText = 'Loading...';
+    loadingDiv.onclick = null;
     this.ckEditorLoaderService.load(this.rteHelperService).then(
       () => {
         if (this.isDestroyed) {
@@ -608,14 +619,15 @@ export class CkEditor4RteComponent
       },
       () => {
         // Keep the editor hidden, so that nothing can be typed into it and
-        // lost, and tell the user that it could not be loaded.
+        // lost, and let the user try loading it again.
         loadingDiv.innerText =
-          'The editor could not be loaded. Please refresh the page.';
+          'The editor could not be loaded. Click here to try again.';
+        loadingDiv.onclick = () => this.loadCkEditor(loadingDiv);
       }
     );
   }
 
-  private initializeCkEditor(loadingDiv: HTMLElement): void {
+  initializeCkEditor(loadingDiv: HTMLElement): void {
     const {names, icons, componentsThatRequireInternet} =
       this.getEnabledComponents();
     this.componentsThatRequireInternet = componentsThatRequireInternet;
