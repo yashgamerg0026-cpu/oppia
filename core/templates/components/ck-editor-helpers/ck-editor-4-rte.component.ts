@@ -598,13 +598,21 @@ export class CkEditor4RteComponent
     // This div is placed as a child of `schema-based-editor`.
     this.elementRef.nativeElement.parentElement.appendChild(loadingDiv);
 
-    this.ckEditorLoaderService.load(this.rteHelperService).then(() => {
-      if (this.isDestroyed) {
-        loadingDiv.remove();
-        return;
+    this.ckEditorLoaderService.load(this.rteHelperService).then(
+      () => {
+        if (this.isDestroyed) {
+          loadingDiv.remove();
+          return;
+        }
+        this.initializeCkEditor(loadingDiv);
+      },
+      () => {
+        // Keep the editor hidden, so that nothing can be typed into it and
+        // lost, and tell the user that it could not be loaded.
+        loadingDiv.innerText =
+          'The editor could not be loaded. Please refresh the page.';
       }
-      this.initializeCkEditor(loadingDiv);
-    });
+    );
   }
 
   private initializeCkEditor(loadingDiv: HTMLElement): void {

@@ -59,7 +59,7 @@ export class CkEditorLoaderService {
             );
           });
         })
-        .catch((error: unknown) => {
+        .catch((error: Error) => {
           // Allow a later call to retry if loading failed.
           this.loadPromise = null;
           throw error;
@@ -72,7 +72,7 @@ export class CkEditorLoaderService {
    * Imports the CKEditor library. This is a separate method so that tests
    * can replace the import.
    */
-  importCkEditor(): Promise<unknown> {
-    return import('third-party-imports/ckeditor.import');
+  importCkEditor(): Promise<void> {
+    return import('third-party-imports/ckeditor.import').then(() => undefined);
   }
 }
