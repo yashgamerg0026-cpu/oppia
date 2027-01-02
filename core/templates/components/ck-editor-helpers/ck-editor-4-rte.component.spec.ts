@@ -88,7 +88,8 @@ describe('CkEditor4RteComponent loading', () => {
     resolveLoad();
     flushMicrotasks();
 
-    expect(initializeSpy).toHaveBeenCalledOnceWith(getLoadingDiv());
+    expect(initializeSpy).toHaveBeenCalledTimes(1);
+    expect(initializeSpy).toHaveBeenCalledWith(getLoadingDiv());
   }));
 
   it('should not set up the editor if it is destroyed while loading', fakeAsync(() => {
@@ -130,7 +131,8 @@ describe('CkEditor4RteComponent loading', () => {
     resolveLoad();
     flushMicrotasks();
 
-    expect(initializeSpy).toHaveBeenCalledOnceWith(getLoadingDiv());
+    expect(initializeSpy).toHaveBeenCalledTimes(1);
+    expect(initializeSpy).toHaveBeenCalledWith(getLoadingDiv());
   }));
 
   it('should not start loading if the configuration is invalid', () => {
