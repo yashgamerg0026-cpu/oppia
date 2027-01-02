@@ -28,7 +28,7 @@ import {CkEditorLoaderService} from './ck-editor-4-loader.service';
 import {CkEditor4RteComponent} from './ck-editor-4-rte.component';
 
 describe('CkEditor4RteComponent loading', () => {
-  const ERROR_TEXT = 'The editor could not be loaded. Click here to try again.';
+  const ERROR_TEXT = 'The editor could not be loaded.';
   let component: CkEditor4RteComponent;
   let container: HTMLElement;
   let host: HTMLElement;
@@ -50,6 +50,9 @@ describe('CkEditor4RteComponent loading', () => {
   // The loading element is placed right after the editor, in its parent.
   const getLoadingDiv = (): HTMLElement =>
     host.nextElementSibling as HTMLElement;
+
+  const getRetryButton = (): HTMLButtonElement =>
+    getLoadingDiv().querySelector('button') as HTMLButtonElement;
 
   beforeEach(() => {
     container = document.createElement('div');
@@ -112,7 +115,9 @@ describe('CkEditor4RteComponent loading', () => {
     flushMicrotasks();
 
     expect(host.style.display).toBe('none');
-    expect(getLoadingDiv().innerText).toBe(ERROR_TEXT);
+    expect(getLoadingDiv().textContent).toContain(ERROR_TEXT);
+    expect(getRetryButton().type).toBe('button');
+    expect(getRetryButton().innerText).toBe('Try again');
     expect(initializeSpy).not.toHaveBeenCalled();
   }));
 
@@ -123,7 +128,11 @@ describe('CkEditor4RteComponent loading', () => {
     flushMicrotasks();
 
     prepareLoad();
-    getLoadingDiv().click();
+    // A native button can be focused, and Enter or Space activates it.
+    const retryButton = getRetryButton();
+    retryButton.focus();
+    expect(document.activeElement).toBe(retryButton);
+    retryButton.click();
 
     expect(ckEditorLoaderService.load).toHaveBeenCalledTimes(2);
     expect(getLoadingDiv().innerText).toBe('Loading...');

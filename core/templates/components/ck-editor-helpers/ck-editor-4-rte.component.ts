@@ -603,12 +603,11 @@ export class CkEditor4RteComponent
   /**
    * Loads CKEditor and sets up the editor once it is loaded. While loading,
    * the given element shows "Loading...". If loading fails, the editor
-   * stays hidden and the element shows an error that retries when clicked.
+   * stays hidden and the element shows an error with a button to try again.
    * @param loadingDiv The element that shows the loading state.
    */
   private loadCkEditor(loadingDiv: HTMLElement): void {
     loadingDiv.innerText = 'Loading...';
-    loadingDiv.onclick = null;
     this.ckEditorLoaderService.load(this.rteHelperService).then(
       () => {
         if (this.isDestroyed) {
@@ -619,10 +618,14 @@ export class CkEditor4RteComponent
       },
       () => {
         // Keep the editor hidden, so that nothing can be typed into it and
-        // lost, and let the user try loading it again.
-        loadingDiv.innerText =
-          'The editor could not be loaded. Click here to try again.';
-        loadingDiv.onclick = () => this.loadCkEditor(loadingDiv);
+        // lost, and let the user try loading it again. A native button is
+        // used so that keyboard users can also retry.
+        loadingDiv.innerText = 'The editor could not be loaded. ';
+        const retryButton = document.createElement('button');
+        retryButton.type = 'button';
+        retryButton.innerText = 'Try again';
+        retryButton.onclick = () => this.loadCkEditor(loadingDiv);
+        loadingDiv.appendChild(retryButton);
       }
     );
   }
